@@ -1,0 +1,77 @@
+erDiagram
+    TRANSPORT_MODES ||--o{ ROUTES : "определяет"
+    TRANSPORT_MODES ||--o{ VEHICLES : "определяет"
+
+    ROUTES ||--o{ ROUTE_STOPS : "содержит"
+    STOPS ||--o{ ROUTE_STOPS : "входит"
+
+    ROUTES ||--o{ TRIPS : "обслуживается"
+    VEHICLES ||--o{ TRIPS : "выполняет"
+
+    TRIPS ||--o{ TRIP_STOPS : "содержит"
+    ROUTE_STOPS ||--o{ TRIP_STOPS : "задаёт"
+
+    TRANSPORT_MODES {
+        SMALLINT mode_id PK
+        VARCHAR mode_code UK
+        VARCHAR mode_name UK
+        BOOLEAN is_surface
+    }
+
+    STOPS {
+        BIGINT stop_id PK
+        VARCHAR stop_name
+        VARCHAR stop_type
+        NUMERIC coord_x
+        NUMERIC coord_y
+        VARCHAR coordinate_system
+        VARCHAR location_description
+        VARCHAR service_zone
+        DATE source_date
+    }
+
+    ROUTES {
+        BIGINT route_id PK
+        SMALLINT mode_id FK
+        VARCHAR route_number
+        VARCHAR direction
+        VARCHAR route_name
+        DATE valid_from
+        DATE valid_to
+        VARCHAR source_note
+    }
+
+    ROUTE_STOPS {
+        BIGINT route_stop_id PK
+        BIGINT route_id FK
+        BIGINT stop_id FK
+        SMALLINT stop_sequence
+        NUMERIC distance_from_start
+    }
+
+    VEHICLES {
+        BIGINT vehicle_id PK
+        SMALLINT mode_id FK
+        VARCHAR fleet_number
+        VARCHAR registration_number UK
+        VARCHAR vehicle_model
+        SMALLINT capacity
+    }
+
+    TRIPS {
+        BIGINT trip_id PK
+        BIGINT route_id FK
+        BIGINT vehicle_id FK
+        DATE service_date
+        TIMESTAMP planned_start
+        TIMESTAMP planned_end
+    }
+
+    TRIP_STOPS {
+        BIGINT trip_id PK, FK
+        BIGINT route_stop_id PK, FK
+        TIMESTAMP planned_arrival
+        TIMESTAMP planned_departure
+        TIMESTAMP actual_arrival
+        TIMESTAMP actual_departure
+    }
