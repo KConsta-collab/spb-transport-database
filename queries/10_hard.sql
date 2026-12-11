@@ -1,7 +1,8 @@
+
 -- 10. Найти направления маршрутов, которые обслуживают остановки
--- во всех трёх выбранных зонах проекта.
--- Сравниваем число зон маршрута с числом зон проекта,
--- вычисленным отдельным подзапросом.
+-- минимум в двух из трёх выбранных зон проекта.
+-- Используем GROUP BY, HAVING, COUNT(DISTINCT) и подзапрос.
+
 SELECT
     tm.mode_name,
     r.route_number,
@@ -13,10 +14,9 @@ JOIN route_stops rs ON rs.route_id = r.route_id
 JOIN stops s ON s.stop_id = rs.stop_id
 WHERE s.service_zone IN ('nevsky', 'admiralty', 'vasileostrovsky')
 GROUP BY tm.mode_name, r.route_id, r.route_number, r.direction
-HAVING COUNT(DISTINCT s.service_zone) = (
-    SELECT COUNT(DISTINCT service_zone)
+HAVING COUNT(DISTINCT s.service_zone) >= (
+    SELECT COUNT(DISTINCT service_zone) - 1
     FROM stops
     WHERE service_zone IN ('nevsky', 'admiralty', 'vasileostrovsky')
 )
 ORDER BY tm.mode_name, r.route_number, r.direction;
-
