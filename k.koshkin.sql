@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict jzZmqMyqt4l8F1TkpYLKYXzQlTGGbrhobbSIVgdERQjJd3l1DFUaeLqfyS4o3F7
+\restrict 3I9jidAguY8QR7I8JyF7qt9kInd58ctLDiH4zd2QdGgZxd4Tmnq9G8SbWubDoeC
 
 -- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
--- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
+-- Dumped by pg_dump version 18.6
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -19,53 +19,30 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-ALTER TABLE IF EXISTS ONLY public.vehicles DROP CONSTRAINT IF EXISTS fk_vehicles_mode;
-ALTER TABLE IF EXISTS ONLY public.trips DROP CONSTRAINT IF EXISTS fk_trips_vehicle;
-ALTER TABLE IF EXISTS ONLY public.trips DROP CONSTRAINT IF EXISTS fk_trips_route;
-ALTER TABLE IF EXISTS ONLY public.trip_stops DROP CONSTRAINT IF EXISTS fk_trip_stops_trip;
-ALTER TABLE IF EXISTS ONLY public.trip_stops DROP CONSTRAINT IF EXISTS fk_trip_stops_route_stop;
-ALTER TABLE IF EXISTS ONLY public.routes DROP CONSTRAINT IF EXISTS fk_routes_mode;
-ALTER TABLE IF EXISTS ONLY public.route_stops DROP CONSTRAINT IF EXISTS fk_route_stops_stop;
-ALTER TABLE IF EXISTS ONLY public.route_stops DROP CONSTRAINT IF EXISTS fk_route_stops_route;
-DROP TRIGGER IF EXISTS trg_check_vehicle_mode_change ON public.vehicles;
-DROP TRIGGER IF EXISTS trg_check_trip_stop_route_match ON public.trip_stops;
-DROP TRIGGER IF EXISTS trg_check_trip_route_vehicle_mode ON public.trips;
-DROP TRIGGER IF EXISTS trg_check_trip_route_change ON public.trips;
-DROP TRIGGER IF EXISTS trg_check_route_stop_route_change ON public.route_stops;
-DROP TRIGGER IF EXISTS trg_check_route_mode_change ON public.routes;
-DROP INDEX IF EXISTS public.idx_trips_vehicle_id;
-DROP INDEX IF EXISTS public.idx_trips_route_id;
-DROP INDEX IF EXISTS public.idx_trip_stops_route_stop_id;
-DROP INDEX IF EXISTS public.idx_route_stops_stop_id;
-ALTER TABLE IF EXISTS ONLY public.vehicles DROP CONSTRAINT IF EXISTS vehicles_registration_number_key;
-ALTER TABLE IF EXISTS ONLY public.vehicles DROP CONSTRAINT IF EXISTS vehicles_pkey;
-ALTER TABLE IF EXISTS ONLY public.vehicles DROP CONSTRAINT IF EXISTS uq_vehicle_fleet;
-ALTER TABLE IF EXISTS ONLY public.stops DROP CONSTRAINT IF EXISTS uq_stops_physical;
-ALTER TABLE IF EXISTS ONLY public.route_stops DROP CONSTRAINT IF EXISTS uq_route_stop_sequence;
-ALTER TABLE IF EXISTS ONLY public.routes DROP CONSTRAINT IF EXISTS uq_route_direction;
-ALTER TABLE IF EXISTS ONLY public.trips DROP CONSTRAINT IF EXISTS trips_pkey;
-ALTER TABLE IF EXISTS ONLY public.trip_stops DROP CONSTRAINT IF EXISTS trip_stops_pkey;
-ALTER TABLE IF EXISTS ONLY public.transport_modes DROP CONSTRAINT IF EXISTS transport_modes_pkey;
-ALTER TABLE IF EXISTS ONLY public.transport_modes DROP CONSTRAINT IF EXISTS transport_modes_mode_name_key;
-ALTER TABLE IF EXISTS ONLY public.transport_modes DROP CONSTRAINT IF EXISTS transport_modes_mode_code_key;
-ALTER TABLE IF EXISTS ONLY public.stops DROP CONSTRAINT IF EXISTS stops_pkey;
-ALTER TABLE IF EXISTS ONLY public.routes DROP CONSTRAINT IF EXISTS routes_pkey;
-ALTER TABLE IF EXISTS ONLY public.route_stops DROP CONSTRAINT IF EXISTS route_stops_pkey;
-ALTER TABLE IF EXISTS ONLY public.trips DROP CONSTRAINT IF EXISTS ex_vehicle_trip_overlap;
-DROP TABLE IF EXISTS public.vehicles;
-DROP TABLE IF EXISTS public.trips;
-DROP TABLE IF EXISTS public.trip_stops;
-DROP TABLE IF EXISTS public.transport_modes;
-DROP TABLE IF EXISTS public.stops;
-DROP TABLE IF EXISTS public.routes;
-DROP TABLE IF EXISTS public.route_stops;
-DROP FUNCTION IF EXISTS public.check_vehicle_mode_change();
-DROP FUNCTION IF EXISTS public.check_trip_stop_route_match();
-DROP FUNCTION IF EXISTS public.check_trip_route_vehicle_mode();
-DROP FUNCTION IF EXISTS public.check_trip_route_change();
-DROP FUNCTION IF EXISTS public.check_route_stop_route_change();
-DROP FUNCTION IF EXISTS public.check_route_mode_change();
-DROP EXTENSION IF EXISTS btree_gist;
+DROP DATABASE IF EXISTS spb_transport;
+--
+-- Name: spb_transport; Type: DATABASE; Schema: -; Owner: -
+--
+
+CREATE DATABASE spb_transport WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVIDER = libc LOCALE = 'en_US.utf8';
+
+
+\unrestrict 3I9jidAguY8QR7I8JyF7qt9kInd58ctLDiH4zd2QdGgZxd4Tmnq9G8SbWubDoeC
+\connect spb_transport
+\restrict 3I9jidAguY8QR7I8JyF7qt9kInd58ctLDiH4zd2QdGgZxd4Tmnq9G8SbWubDoeC
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
 --
 -- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
 --
@@ -267,6 +244,11 @@ CREATE TABLE public.route_stops (
     CONSTRAINT chk_route_distance CHECK (((distance_from_start IS NULL) OR (distance_from_start >= (0)::numeric))),
     CONSTRAINT route_stops_stop_sequence_check CHECK ((stop_sequence > 0))
 );
+ALTER TABLE ONLY public.route_stops ALTER COLUMN route_stop_id SET (pg_attver=29892800);
+ALTER TABLE ONLY public.route_stops ALTER COLUMN route_id SET (pg_attver=29892800);
+ALTER TABLE ONLY public.route_stops ALTER COLUMN stop_id SET (pg_attver=29892800);
+ALTER TABLE ONLY public.route_stops ALTER COLUMN stop_sequence SET (pg_attver=29892800);
+ALTER TABLE ONLY public.route_stops ALTER COLUMN distance_from_start SET (pg_attver=29892800);
 
 
 --
@@ -299,6 +281,14 @@ CREATE TABLE public.routes (
     CONSTRAINT chk_route_validity CHECK (((valid_to IS NULL) OR (valid_to >= valid_from))),
     CONSTRAINT routes_direction_check CHECK (((direction)::text = ANY (ARRAY[('forward'::character varying)::text, ('reverse'::character varying)::text])))
 );
+ALTER TABLE ONLY public.routes ALTER COLUMN route_id SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN mode_id SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN route_number SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN direction SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN route_name SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN valid_from SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN valid_to SET (pg_attver=29910312);
+ALTER TABLE ONLY public.routes ALTER COLUMN source_note SET (pg_attver=29910312);
 
 
 --
@@ -333,6 +323,15 @@ CREATE TABLE public.stops (
     CONSTRAINT stops_service_zone_check CHECK (((service_zone)::text = ANY (ARRAY[('nevsky'::character varying)::text, ('admiralty'::character varying)::text, ('vasileostrovsky'::character varying)::text]))),
     CONSTRAINT stops_stop_type_check CHECK (((stop_type)::text = ANY (ARRAY[('surface_stop'::character varying)::text, ('metro_station'::character varying)::text])))
 );
+ALTER TABLE ONLY public.stops ALTER COLUMN stop_id SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN stop_name SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN stop_type SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN coord_x SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN coord_y SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN coordinate_system SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN location_description SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN service_zone SET (pg_attver=29929784);
+ALTER TABLE ONLY public.stops ALTER COLUMN source_date SET (pg_attver=29929784);
 
 
 --
@@ -359,6 +358,10 @@ CREATE TABLE public.transport_modes (
     mode_name character varying(40) NOT NULL,
     is_surface boolean NOT NULL
 );
+ALTER TABLE ONLY public.transport_modes ALTER COLUMN mode_id SET (pg_attver=29960456);
+ALTER TABLE ONLY public.transport_modes ALTER COLUMN mode_code SET (pg_attver=29960456);
+ALTER TABLE ONLY public.transport_modes ALTER COLUMN mode_name SET (pg_attver=29960456);
+ALTER TABLE ONLY public.transport_modes ALTER COLUMN is_surface SET (pg_attver=29960456);
 
 
 --
@@ -389,6 +392,12 @@ CREATE TABLE public.trip_stops (
     CONSTRAINT chk_actual_stop_times CHECK (((actual_arrival IS NULL) OR (actual_departure IS NULL) OR (actual_departure >= actual_arrival))),
     CONSTRAINT chk_planned_stop_times CHECK (((planned_arrival IS NULL) OR (planned_departure IS NULL) OR (planned_departure >= planned_arrival)))
 );
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN trip_id SET (pg_attver=29973464);
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN route_stop_id SET (pg_attver=29973464);
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN planned_arrival SET (pg_attver=29973464);
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN planned_departure SET (pg_attver=29973464);
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN actual_arrival SET (pg_attver=29973464);
+ALTER TABLE ONLY public.trip_stops ALTER COLUMN actual_departure SET (pg_attver=29973464);
 
 
 --
@@ -405,6 +414,12 @@ CREATE TABLE public.trips (
     CONSTRAINT chk_trip_interval CHECK ((planned_end > planned_start)),
     CONSTRAINT chk_trip_service_date CHECK (((planned_start)::date = service_date))
 );
+ALTER TABLE ONLY public.trips ALTER COLUMN trip_id SET (pg_attver=29986024);
+ALTER TABLE ONLY public.trips ALTER COLUMN route_id SET (pg_attver=29986024);
+ALTER TABLE ONLY public.trips ALTER COLUMN vehicle_id SET (pg_attver=29986024);
+ALTER TABLE ONLY public.trips ALTER COLUMN service_date SET (pg_attver=29986024);
+ALTER TABLE ONLY public.trips ALTER COLUMN planned_start SET (pg_attver=29986024);
+ALTER TABLE ONLY public.trips ALTER COLUMN planned_end SET (pg_attver=29986024);
 
 
 --
@@ -434,6 +449,12 @@ CREATE TABLE public.vehicles (
     capacity smallint NOT NULL,
     CONSTRAINT vehicles_capacity_check CHECK ((capacity > 0))
 );
+ALTER TABLE ONLY public.vehicles ALTER COLUMN vehicle_id SET (pg_attver=30005392);
+ALTER TABLE ONLY public.vehicles ALTER COLUMN mode_id SET (pg_attver=30005392);
+ALTER TABLE ONLY public.vehicles ALTER COLUMN fleet_number SET (pg_attver=30005392);
+ALTER TABLE ONLY public.vehicles ALTER COLUMN registration_number SET (pg_attver=30005392);
+ALTER TABLE ONLY public.vehicles ALTER COLUMN vehicle_model SET (pg_attver=30005392);
+ALTER TABLE ONLY public.vehicles ALTER COLUMN capacity SET (pg_attver=30005392);
 
 
 --
@@ -1008,5 +1029,5 @@ ALTER TABLE ONLY public.vehicles
 -- PostgreSQL database dump complete
 --
 
-\unrestrict jzZmqMyqt4l8F1TkpYLKYXzQlTGGbrhobbSIVgdERQjJd3l1DFUaeLqfyS4o3F7
+\unrestrict 3I9jidAguY8QR7I8JyF7qt9kInd58ctLDiH4zd2QdGgZxd4Tmnq9G8SbWubDoeC
 
